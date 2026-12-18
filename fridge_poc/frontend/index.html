@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fridge Scan</title>
+  <meta name="description" content="Scan a fridge photo and review the items in your draft.">
+  <link rel="icon" href="/static/iris.svg">
+  <link rel="stylesheet" href="/static/styles.css?v=desk">
+  <script src="/static/sections.js?v=sync-1" defer></script>
+  <script src="/static/inventory.js?v=sync-1" defer></script>
+  <script src="/static/editor.js?v=sync-1" defer></script>
+  <script src="/static/retake.js?v=sync-1" defer></script>
+  <script src="/static/storage.js?v=sync-1" defer></script>
+  <script src="/static/app.js?v=sync-1" defer></script>
+  <link rel="stylesheet" href="/static/workspace.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img width="30" height="30" src="/static/iris.svg" alt="">IRIS <span>Fridge</span></a>
+    <nav class="routes" id="chat-link" hidden aria-label="Workspace">
+      <a href="/" aria-current="page">Scan &amp; review</a>
+      <a href="/chat">Chat</a>
+      <a href="/analytics">Report</a>
+      <a href="/analytics/chat">Analytics</a>
+      <a href="/recipes">Recipes</a>
+    </nav>
+    <button type="button" id="guide-button" class="plain" aria-label="Review guide">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.3M12 16.5v.1"/></svg>
+      Review guide
+    </button>
+    <button class="secondary" id="new-scan" type="button" hidden>New scan</button>
+
+  </header>
+  <main>
+    <section id="upload">
+      <div class="setup-title"><h1>Scan your fridge</h1><p>Upload one photo, review the items, then save your inventory.</p></div>
+      <form id="scan-form">
+        <label class="dropzone" id="dropzone">
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a fridge photo" required>
+          <svg class="upload-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>
+          <img id="preview" width="100" hidden alt="Selected photo">
+          <strong id="filename">Drop a fridge photo here</strong>
+          <span id="file-help">JPEG, PNG or WebP · Up to 10 MB</span>
+        </label>
+        <button id="scan-button" class="primary" type="submit">
+          <span>Choose photo</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <p class="notice">OpenAI processes scans and may charge for them. This browser saves your latest setup and photos.</p>
+        <button id="back" class="plain" type="button" hidden>Back to current draft</button>
+      </form>
+      <aside class="tips">
+        <img src="/static/photo-guide.svg" width="250" height="166" alt="An open fridge centered in the photo frame">
+        <h2>For a clearer scan</h2>
+        <ul><li>Open the door all the way.</li><li>Include the shelves and door bins.</li><li>Face labels forward where possible.</li></ul>
+      </aside>
+    </section>
+    <p id="storage-warning" role="alert"></p>
+    <p id="message" role="status"></p>
+
+    <section id="workspace" hidden aria-label="Scan review">
+      <div class="workspace">
+        <section class="panel photo-panel" aria-label="Fridge photo">
+          <fieldset class="view-modes">
+            <legend class="sr-only">Box view</legend>
+            <label><input type="radio" name="box-view" value="all" checked>All boxes</label>
+            <label><input type="radio" name="box-view" value="flagged">Flagged</label>
+            <label><input type="radio" name="box-view" value="selected">Selected</label>
+            <label><input type="radio" name="box-view" value="hidden">Hide boxes</label>
+          </fieldset>
+          <div id="section-tools" hidden>
+            <button id="draw" type="button" aria-pressed="false">Draw section</button>
+            <button id="undo-group" type="button">Undo</button>
+            <button id="reset-sections" type="button">Reset</button>
+          </div>
+          <div class="photo-stage">
+            <div id="image-wrap" class="image-wrap">
+              <img id="scan-image" alt="Scanned fridge">
+              <div id="section-overlay" hidden></div>
+            </div>
+          </div>
+          <p id="view-hint" role="status"></p>
+          <p id="scan-info"></p>
+        </section>
+        <section class="panel draft-panel" aria-label="Draft">
+          <div class="summary">
+            <div class="heading">
+              <h1 id="review-title">Your items</h1>
+              <span id="item-count"></span>
+              <button id="sections-button" class="secondary" type="button">Sections</button>
+              <button id="toggle-add" class="plain" type="button" aria-expanded="false" aria-controls="add-form">+ Add items</button>
+            </div>
+          </div>
+          <progress id="completion" aria-label="Items confirmed"></progress>
+          <form id="add-form" hidden>
+            <input id="new-item" type="text" aria-label="Comma-separated items" placeholder="Eggs, butter, 3 apples" maxlength="800" required>
+            <button class="secondary" type="submit">Add</button>
+          </form>
+          <ul id="draft-list" aria-label="Items"></ul>
+          <div class="finish-bar">
+            <div class="progress">
+              <p id="instructions" role="status"></p>
+              <small id="save-status"></small>
+              <small id="database-status" role="status"></small>
+              <button type="button" id="reload-inventory" class="plain" hidden>Reload saved inventory</button>
+            </div>
+            <button type="button" class="plain" id="undo" hidden>Undo</button>
+            <button class="primary" id="next" type="button">Review next</button>
+            <button class="primary" id="finish" type="button" aria-describedby="instructions">Finish review</button>
+          </div>
+        </section>
+        <section class="panel section-panel" hidden aria-label="Edit sections">
+          <div class="summary">
+            <div class="heading">
+              <h2 id="sections-title">Section scores</h2>
+              <button class="secondary" id="sections-done" type="button">All items</button>
+            </div>
+            <p id="section-help" role="status"></p>
+          </div>
+          <div id="section-list"></div>
+          <div class="finish-bar" id="group-actions">
+            <button class="plain" id="review-group" type="button">Review manually</button>
+            <button class="primary" id="retake" type="button">Rescan section</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <template id="item-template">
+    <li class="draft-item">
+      <button class="item-number" type="button">
+        <canvas width="144" height="144" aria-hidden="true"></canvas>
+        <span></span>
+      </button>
+      <div class="item-content">
+        <button type="button" class="item-name" title="Edit name">
+          <span></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+        </button>
+        <p class="package-info" hidden></p>
+      </div>
+      <button type="button" class="remove" title="Remove item">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+      </button>
+      <button type="button" class="check">Review</button>
+      <p class="item-detail"></p>
+    </li>
+  </template>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="details-form">
+      <div class="dialog-bar">
+        <h2 id="editor-title">Review item</h2>
+        <button type="button" class="plain" id="to-list">Back to list</button>
+      </div>
+      <div id="crops"></div>
+      <canvas id="overview" hidden aria-label="Original photo with the selected items outlined"></canvas>
+      <div class="dialog-bar">
+        <strong id="confidence"></strong>
+        <button type="button" id="locate">View photo</button>
+      </div>
+      <p id="reason"></p>
+      <details id="product">
+        <summary>
+          <span><strong id="product-name"></strong><small id="product-size"></small></span>
+          <span class="edit-link">Edit</span>
+        </summary>
+        <div id="name-fields">
+          <label class="field">Item name<input id="food-name" type="text" required maxlength="200" autocomplete="off"></label>
+          <label id="keep-description" class="unknown" hidden><input id="no-name" type="checkbox"> I can’t identify it. Keep this description.</label>
+        </div>
+        <div class="detail-grid">
+          <label class="field">Packaging
+            <select id="container" required>
+              <option value="">Choose…</option>
+              <option value="loose">Loose item</option>
+              <option value="bottle">Bottle</option><option value="jar">Jar</option>
+              <option value="carton">Carton</option><option value="can">Can</option>
+              <option value="bag">Bag</option><option value="box">Box</option>
+              <option value="tub">Tub</option><option value="tray">Tray</option>
+              <option value="pouch">Pouch</option><option value="wrapper">Wrapper</option>
+              <option value="container">Container</option><option value="other">Other</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </label>
+          <div class="field"><label for="copies" id="count-label">Packages</label>
+            <div class="stepper">
+              <button type="button" aria-label="Decrease count" id="minus">−</button>
+              <input id="copies" type="number" min="1" max="999" inputmode="numeric" required>
+              <button type="button" aria-label="Increase count" id="plus">+</button>
+            </div>
+          </div>
+        </div>
+        <p id="batch-note"></p>
+        <div id="package-fields">
+          <div class="dialog-bar">
+            <label for="capacity">Full size <small id="size-source"></small></label>
+            <label class="unknown"><input id="no-size" type="checkbox"> Size unknown</label>
+          </div>
+          <div class="detail-grid" id="size-fields">
+            <input type="number" id="capacity" placeholder="Package size" min="0.000001" step="any" inputmode="decimal">
+            <select id="unit" aria-label="Unit">
+              <option value="">Unit…</option><option>mL</option><option>L</option>
+              <option>g</option><option>kg</option><option>mg</option><option>oz</option>
+              <option value="fl_oz">fl oz</option><option>lb</option><option value="item">Items</option>
+            </select>
+          </div>
+        </div>
+      </details>
+      <div id="fill-fields">
+        <div class="dialog-bar">
+          <strong id="fill-question">How full is it?</strong>
+          <label class="unknown"><input id="no-amount" type="checkbox"> Not sure</label>
+        </div>
+        <div id="presets" role="group" aria-labelledby="fill-question">
+          <button type="button" data-pct="0">Empty</button>
+          <button type="button" data-pct="25" aria-label="Quarter full">¼</button>
+          <button type="button" data-pct="50" aria-label="Half full">½</button>
+          <button type="button" data-pct="75" aria-label="Three quarters full">¾</button>
+          <button type="button" data-pct="100">Full</button>
+        </div>
+        <div id="exact-fields" hidden>
+          <input id="amount" type="number" placeholder="Amount left" aria-label="Amount left" min="0" step="any" inputmode="decimal">
+          <span id="amount-unit"></span>
+        </div>
+        <div class="amount-line">
+          <output id="amount-preview"></output>
+          <button type="button" id="exact-toggle">Enter exact amount</button>
+        </div>
+      </div>
+      <p id="detail-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="discard-item" class="plain danger">Remove</button>
+        <button type="submit" class="primary" id="save-item">Confirm &amp; next</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="closeup" aria-labelledby="closeup-title">
+    <div class="dialog-bar">
+      <h2 id="closeup-title">Group close-up</h2>
+      <button type="button" id="cancel-retake" class="plain">Cancel</button>
+    </div>
+    <p id="retake-help">Take a closer photo of the selected group or choose a photo from your device.</p>
+    <div id="original-items"></div>
+    <div id="retake-upload">
+      <input class="sr-only" type="file" aria-label="Choose a close-up photo" id="close-file" accept="image/jpeg,image/png,image/webp">
+      <label for="close-file" class="choose-close">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19H2V7.5a1 1 0 0 1 1-1Z" stroke-linejoin="round"/>
+          <circle cx="12" cy="12.5" r="3.7"/>
+        </svg>
+        <span>Choose a close-up photo</span>
+      </label>
+      <img id="close-preview" hidden alt="Close-up preview">
+      <p class="notice">Scanning sends this photo and the section’s item hints to OpenAI. API charges may apply.</p>
+      <button type="button" id="close-scan" class="primary" disabled>Scan close-up</button>
+    </div>
+    <div id="matches"></div>
+    <p id="retake-message" role="status"></p>
+    <button type="button" id="apply-retake" class="primary" hidden>Apply selected matches</button>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog">
+      <h2 id="guide-title">Review your fridge</h2>
+      <p>Tap Confirm when a row looks right. Tap its name to change anything. Review next opens one product at a time. Use Edit to correct the package, size or count.</p>
+      <p>Red items are unidentified. Amber names are suggestions. Tap a thumbnail to find the original box. Expand matching items to edit them separately if their contents or amounts differ.</p>
+      <p>Check “Default size” and “Assumed” values first. These are starting guesses when details are unclear. Tap a fraction to correct the amount or choose Not sure. For matching items, the amount applies to each package.</p>
+      <p>Each section has an identification score. Identified or confirmed names count in full, possible names count half and unknown names count zero. Below 85% we suggest a close-up, and below 60% we recommend one. The score can’t reveal missed items.</p>
+      <p>Choose Rescan section to upload a closer photo. Check suggested matches before applying them. Use Draw section for a missed area, or All items to skip rescans.</p>
+      <p id="storage-help">This browser keeps the photo and draft. Finish setup saves the reviewed list to the local database and opens chat. Clearing this browser leaves that list intact.</p>
+      <button class="primary">Got it</button>
+      <button type="button" id="clear-setup" class="plain danger">Clear local setup</button>
+    </form>
+  </dialog>
+</body>
+</html>

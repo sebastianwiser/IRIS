@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 148" stroke="#2f5585" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="120" cy="135" rx="100" ry="6" stroke="none" fill="#e2ebf6"/>
+<path d="M12 104 64 45l26 27 41-58 57 67 17-15 25 38" stroke="#bacde6"/>
+<path d="m43 69 20-8 6 6 6-9m32-10 12-5 10 8 9-12 14 1" stroke="#bacde6"/>
+<g transform="translate(116 8) rotate(12 20 66)">
+<rect x="0" y="0" width="36" height="124" rx="18" fill="#b7d2f7"/>
+<path d="M1 27 35 15v14L1 41Z" fill="white"/>
+<path d="M1 98 35 86v14L1 112Z" fill="#5284c3"/>
+<rect x="9" y="40" width="18" height="12" rx="3" fill="white"/><rect x="9" y="71" width="18" height="12" rx="3" fill="white"/>
+</g>
+<g transform="translate(66 13) rotate(-9 12 63)">
+<g id="ski"><path d="M0 120V12Q5-8 11 12v108Z" fill="#fefefe"/><path d="M0 24h11V12Q5-8 0 12Z" fill="#f1b168"/><path d="M0 29h11M0 102h11M0 107h11"/><rect x="1" y="51" width="9" height="21" rx="3" fill="#8db3db"/></g>
+<use href="#ski" x="16"/>
+</g>
+<path d="M170 48l13 86m-12-12 19-3m-22-78 2 15" stroke-width="3"/>
+<path d="M192 48l-17 86m-7-15 18 4m7-82-3 15" stroke-width="3"/>
+</svg>

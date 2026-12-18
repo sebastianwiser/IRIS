@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fridge vision test</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">LOCAL MODEL COMPARISON</p><h1>Fridge vision test</h1><p>Select a photo to compare the three models. Each scan sends the photo to all three providers and may incur API charges.</p></header>
+    <form id="scan-form"><label for="photo">Photo</label><select id="photo" required><option>Loading photos…</option></select><button id="run" disabled>Run scan</button><button id="reopen" type="button">Open latest saved scan</button></form>
+    <p id="message" role="status"></p>
+    <section id="results" class="results" aria-label="Scan results"></section>
+  </main>
+</body>
+</html>

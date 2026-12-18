@@ -1,0 +1,30 @@
+# Local secrets; keep the example available to clone.
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local experiment data may contain private images or responses.
+initial_model_testing/photos/
+results/
+reviews/
+fridge_poc/data/
+
+# Operating system and editor files.
+.DS_Store
+.idea/
+.vscode/
+
+# Ski inventory includes personal pickup information.
+ski_poc/data/
+
+# Local copy of fridge data made before a fresh demo
+fridge_poc/data_backup/

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory report · Fridge Scan</title>
+  <link rel="icon" href="/static/iris.svg">
+  <link rel="stylesheet" href="/static/styles.css?v=desk">
+  <link rel="stylesheet" href="/static/analytics.css?v=3">
+  <script src="/static/analytics.js?v=desk" defer></script>
+  <link rel="stylesheet" href="/static/workspace.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img width="30" height="30" src="/static/iris.svg" alt="">IRIS <span>Fridge</span></a>
+    <nav class="routes" aria-label="Workspace">
+      <a href="/">Scan &amp; review</a>
+      <a href="/chat">Chat</a>
+      <a href="/analytics" aria-current="page">Report</a>
+      <a href="/analytics/chat">Analytics</a>
+      <a href="/recipes">Recipes</a>
+    </nav>
+  </header>
+  <main class="report">
+    <div class="title">
+      <div><h1>Inventory report</h1>
+      <p class="intro">Check stock levels and choose a restock threshold.</p></div>
+      <button id="print" class="secondary" type="button">Print report</button>
+    </div>
+    <p id="status" role="status">Loading your inventory…</p>
+    <div id="content" hidden>
+      <div class="summary-grid">
+        <section><span>Inventory records</span><strong id="total"></strong><small>Individual packages and loose items</small></section>
+        <section><span>Low stock</span><strong id="low-count"></strong><small>Items with known fullness</small></section>
+        <section><span>Fullness unknown</span><strong id="unknown-count"></strong><small>Not counted as low stock</small></section>
+      </div>
+      <section class="report-panel stock-overview">
+        <div class="panel-heading"><div><h2>Stock overview</h2><p>Fullness across saved records</p></div></div>
+        <div class="overview" id="overview"></div>
+      </section>
+      <div class="report-grid">
+        <section class="report-panel">
+          <div class="panel-heading"><div><h2>Items to restock</h2><p>Based on recorded fullness</p></div>
+            <label>At or below <select id="threshold"><option value="25">25%</option><option value="50" selected>50%</option><option value="75">75%</option></select></label>
+          </div>
+          <ul id="low" class="records"></ul><p id="no-low" class="empty" hidden>No items at or below this threshold.</p>
+        </section>
+        <section class="report-panel">
+          <div class="panel-heading"><div><h2>Unknown fullness</h2><p>Review these amounts when possible</p></div></div>
+          <ul id="unknown" class="records"></ul><p id="no-unknown" class="empty" hidden>All items have a known fullness.</p>
+        </section>
+      </div>
+      <section class="report-panel duplicates">
+        <div class="panel-heading"><div><h2>Packages</h2><p>Inventory records grouped by container type</p></div></div>
+        <div id="container-chart" class="chart"></div>
+      </section>
+      <section class="report-panel duplicates"><div class="panel-heading"><div><h2>Repeated item names</h2><p>Each entry is a separate inventory record.</p></div></div>
+        <ul id="duplicates" class="records"></ul><p id="no-duplicates" class="empty" hidden>No repeated names.</p>
+      </section>
+      <p class="footnote">Figures reflect the saved inventory and may include estimates. Historical trends and expiry dates aren’t available yet.</p>
+    </div>
+  </main>
+</body>
+</html>

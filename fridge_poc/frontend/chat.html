@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Ask your fridge · Fridge Scan</title>
+  <link rel="icon" href="/static/iris.svg">
+  <link rel="stylesheet" href="/static/styles.css?v=desk">
+  <link rel="stylesheet" href="/static/chat.css?v=5">
+  <script src="/static/inventory.js?v=chat-1" defer></script>
+  <script src="/static/format.js?v=1" defer></script>
+  <script src="/static/chat.js?v=desk" defer></script>
+  <link rel="stylesheet" href="/static/workspace.css">
+</head>
+<body class="chat">
+  <header class="topbar">
+    <a class="brand" href="/"><img width="30" height="30" src="/static/iris.svg" alt="">IRIS <span>Fridge</span></a>
+    <nav class="routes" aria-label="Workspace">
+      <a href="/">Scan &amp; review</a>
+      <a href="/chat">Chat</a>
+      <a href="/analytics">Report</a>
+      <a href="/analytics/chat">Analytics</a>
+      <a href="/recipes">Recipes</a>
+    </nav>
+
+    <nav class="actions" aria-label="Conversation">
+      <button id="history" title="Chat history" aria-label="Chat history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>
+        <span>History</span>
+      </button>
+      <button id="toggle-stock" class="secondary" aria-controls="stock" aria-expanded="false" hidden>Inventory</button>
+      <button id="reset" class="secondary" title="New chat" aria-label="New chat" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section class="conversation" aria-label="Inventory chat">
+      <div id="thread">
+        <section id="welcome">
+          
+          <h1 id="title">Ask your fridge</h1>
+          <p id="subtitle" role="status">Loading your inventory…</p>
+          <a id="start" href="/" hidden>Scan &amp; review</a>
+          <button id="reload" class="secondary" hidden>Try again</button>
+          <div id="suggestions" hidden>
+            <button>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14l-1 10H6L5 10Zm-2 0h18M5 7q7-7 14 0M12 4V2m-4 12h.1m3.9 0h.1m3.9 0h.1"/></svg>
+              What can I make in 15 minutes?
+            </button>
+            <button>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 3 11h12l3-11H3Zm4 0 3-6m7 6-3-6m-4 10v3m4-3v3"/></svg>
+              What’s half full or less?
+            </button>
+            <button>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="3"/><path d="M20 8v10q0 3-3 3H8M7 9.5h5m-2.5-2.5v5"/></svg>
+              Which items do I have multiples of?
+            </button>
+          </div>
+        </section>
+        <div id="messages" role="log" aria-label="Conversation"></div>
+      </div>
+      <footer hidden>
+        <form id="composer">
+          <label class="agent-choice"><select id="agent-choice" aria-label="Choose agent"><option value="coordinator">Auto</option><option value="analytics">Analytics</option><option value="recipe">Recipe</option></select></label>
+          <label class="attach-receipt" title="Attach receipt photo">
+            <input id="receipt-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Attach receipt photo">
+            <span aria-hidden="true">＋ <small>Receipt</small></span>
+          </label>
+          <textarea id="question" rows="1" maxlength="2000" aria-label="Ask about your inventory" placeholder="Ask about your food…"></textarea>
+          <button id="send" aria-label="Send question" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+          </button>
+        </form>
+        <div id="receipt-selected" hidden><span id="receipt-name"></span><button id="remove-receipt" type="button">Remove</button></div>
+        <p>Inventory changes need confirmation · Receipt photos go to OpenAI when sent.</p>
+      </footer>
+    </section>
+
+    <aside id="stock" aria-labelledby="stock-title" hidden>
+      <h2 id="stock-title">Your inventory <span id="count"></span></h2>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="filter" type="search" aria-label="Search inventory" placeholder="Search items">
+      </label>
+      <div class="columns"><span>Item</span><span>Remaining</span></div>
+      <ul id="items" aria-label="Saved items"></ul>
+      <p id="no-match" hidden>No matching items</p>
+      <template id="row">
+        <li>
+          <svg class="package" viewBox="0 0 36 36" aria-hidden="true"><use></use></svg>
+          <div><strong></strong><small></small></div>
+          <div class="amount"><span></span><div class="level" aria-hidden="true"><i></i></div></div>
+        </li>
+      </template>
+    </aside>
+  </main>
+  <dialog id="history-panel" aria-labelledby="history-title">
+    <header>
+      <h2 id="history-title">Chat history</h2>
+      <form method="dialog"><button aria-label="Close history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button></form>
+    </header>
+    <p id="history-status" role="status"></p>
+    <ul id="chat-list"></ul>
+    <template id="saved-chat">
+      <li>
+        <a><strong></strong><small></small></a>
+        <div><button class="clear">Clear messages</button><button class="delete">Delete chat</button></div>
+      </li>
+    </template>
+  </dialog>
+</body>
+</html>

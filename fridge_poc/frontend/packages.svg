@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bag" viewBox="0 0 36 36">
+    <path fill="#b8dea1" d="M8 4h20l-2 6q5 10 3 21H7q-2-10 3-21Z"/>
+    <path d="M10 10h16M11 27h14"/>
+    <path fill="#fffdf0" d="M14 22q-3-8 9-8-1 10-9 8Z"/>
+  </symbol>
+  <symbol id="bottle" viewBox="0 0 36 36">
+    <path fill="#ffc564" d="M14 6h8v5q0 2 3 5l1 4v9q0 3-3 3H13q-3 0-3-3v-9l1-4q3-3 3-5Z"/>
+    <rect x="13" y="3" width="10" height="5" rx="1" fill="#f4906e"/>
+    <path fill="#fffae5" d="M10 20h16v8H10Z"/>
+  </symbol>
+  <symbol id="box" viewBox="0 0 36 36">
+    <path d="M7 9h17l5-5H12L7 9v22h17V9" fill="#ffcf86"/>
+    <path fill="#eca165" d="m24 9 5-5v22l-5 5Z"/>
+    <path d="M11 15h9m-9 4h6"/>
+  </symbol>
+  <symbol id="can" viewBox="0 0 36 36">
+    <rect x="8" y="5" width="20" height="26" rx="4" fill="#faa186"/>
+    <path fill="#fffde8" d="M8 12h20v12H8Z"/>
+    <path d="M8 8h20M8 28h20m-7-10h-6"/>
+  </symbol>
+  <symbol id="container" viewBox="0 0 36 36">
+    <path fill="#b5d9e9" d="M5 14h26l-2 12q0 2-3 2H10q-3 0-3-2Z"/>
+    <rect x="3" y="9" width="30" height="6" rx="2" fill="#e2f1fc"/>
+    <path d="M14 21h8"/>
+  </symbol>
+  <symbol id="wrapper" viewBox="0 0 36 36">
+    <path fill="#f9c3af" d="m3 9 5 2h20l5-2v18l-5-2H8l-5 2Z"/>
+    <path d="M8 11v14m20-14v14"/>
+    <circle cx="18" cy="18" r="4" fill="#fff6d7"/>
+  </symbol>
+  <symbol id="loose" viewBox="0 0 36 36">
+    <path fill="#c9e6a9" d="M10 26Q3 10 29 5q-1 26-19 21Z"/>
+    <path d="m6 31 14-16"/>
+  </symbol>
+</svg>

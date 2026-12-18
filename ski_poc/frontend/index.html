@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Lost &amp; found · IRIS</title>
+  <link rel="icon" href="/static/iris.svg">
+  <link rel="stylesheet" href="/static/styles.css?v=desk">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="/"><img width="30" height="30" src="/static/iris.svg" alt="">IRIS <span>Lost &amp; found</span></a>
+    <button id="open-scan" class="primary">＋ Log gear</button>
+  </div>
+</header>
+<main>
+  <section class="register">
+    <div class="card-heading">
+      <h1>Gear register</h1>
+      <button class="secondary" id="refresh">↻ Refresh</button>
+    </div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search names or descriptions" aria-label="Search gear">
+      <select id="type" aria-label="Gear type">
+        <option value="">All gear</option><option value="ski">Skis</option>
+        <option value="snowboard">Snowboards</option><option value="poles">Poles</option>
+      </select>
+    </div>
+    <div class="tabs" role="group" aria-label="Filter by status">
+      <button data-status="" aria-pressed="true">All <span id="count"></span></button>
+      <button data-status="lost" aria-pressed="false">Lost <span id="lost"></span></button>
+      <button data-status="found" aria-pressed="false">Picked up <span id="found"></span></button>
+    </div>
+    <div id="inventory" aria-live="polite">Loading records…</div>
+  </section>
+  <aside id="assistant">
+    <div class="card-heading"><h2>Desk assistant</h2><button id="close-chat" aria-label="Close assistant">×</button></div>
+    <div id="messages" aria-live="polite">
+      <div class="welcome">
+        <p>Find a match, correct a record or arrange a pickup. Review each change before it’s saved.</p>
+        <div class="suggestions">
+          <button data-suggest="What gear is currently lost?">List unclaimed gear</button>
+          <button data-suggest="Show recent pickups from the current inventory.">Show recent pickups</button>
+        </div>
+      </div>
+    </div>
+    <form id="chat-form">
+      <textarea id="chat-input" aria-label="Message the assistant" rows="2" maxlength="4000" placeholder="Ask about gear or request a change…" required></textarea>
+      <button class="primary" aria-label="Send message">Send ↑</button>
+    </form>
+    <p class="muted">Use the pickup form for contact details.</p>
+  </aside>
+  <button id="open-chat" class="primary">Desk assistant ↑</button>
+</main>
+<dialog id="scan-dialog" aria-labelledby="scan-title">
+  <div class="card-heading"><h2 id="scan-title">Log lost gear</h2>
+    <button id="close-scan" class="icon-button" aria-label="Close scan">×</button>
+  </div>
+  <p>Photograph the gear together. Check each suggestion before saving it as lost.</p>
+  <label class="upload">
+    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+    <img id="preview" hidden alt="Selected gear">
+    <strong id="file-name">Choose a photo</strong>
+    <small>JPEG, PNG or WebP · up to 10 MB</small>
+  </label>
+  <p class="muted">OpenAI processes the photo when you scan.</p>
+  <button id="scan" class="primary" disabled>Analyze photo</button>
+  <div id="scan-status" role="status"></div>
+  <div id="scan-results"></div>
+</dialog>
+<dialog id="confirm-dialog"><form id="confirm-form"><div class="dialog-head"><div><h2>Confirm update</h2></div><button type="button" class="icon-button" id="close-dialog" aria-label="Close">×</button></div><p class="muted">Nothing changes until you confirm.</p><div id="proposal-preview" class="preview"></div><div id="confirm-finder"></div><p id="confirm-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary" id="cancel-dialog">Cancel</button><button class="primary" type="submit">Confirm & save</button></div></form></dialog>
+<script src="/static/format.js" defer></script><script src="/static/app.js?v=desk" defer></script>
+</body></html>

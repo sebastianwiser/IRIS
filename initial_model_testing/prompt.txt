@@ -1,0 +1,7 @@
+Identify visible food and drink inventory in this fridge photo. Return only a JSON object with an "items" array. Each item must have:
+- "name": a concise description supported by the image
+- "identified": true if the kind of item can be identified, false otherwise
+- "amount": a visible quantity or readable package size as a string, or "unknown"
+- "box": [left, top, right, bottom] as numbers from 0 to 1 relative to the whole image, with the origin at the top left
+
+Use one box per container or loose item. Treat a closed carton or bag as one item. Include partially obscured items if distinguishable. Exclude shelves and appliances. Do not guess a brand, exact product, or amount that is not visible. Describe unidentifiable inventory generically. If there are no visible in-scope items, return {"items": []}.
